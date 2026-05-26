@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyTrack ✦</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep:    #06080f;
+      --bg-mid:     #0d1117;
+      --glass:      rgba(255,255,255,0.04);
+      --glass-border: rgba(255,255,255,0.09);
+      --neon-green: #39ff85;
+      --neon-blue:  #3d8bff;
+      --neon-pink:  #ff3dac;
+      --neon-yellow:#ffe600;
+      --text-main:  #e8eaf0;
+      --text-muted: #6b7280;
+      --radius:     18px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Space Grotesk', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Animated BG ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 10% 0%, rgba(57,255,133,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 60% at 90% 100%, rgba(61,139,255,0.10) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(255,61,172,0.04) 0%, transparent 70%);
+      pointer-events: none;
+      animation: bgShift 12s ease-in-out infinite alternate;
+    }
+    @keyframes bgShift {
+      from { opacity: 1; }
+      to   { opacity: 0.7; filter: hue-rotate(25deg); }
+    }
+
+    /* Grid overlay */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    /* ── Layout ── */
+    .wrapper {
+      position: relative; z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    /* ── Header ── */
+    .site-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .badge-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--neon-green);
+      border: 1px solid rgba(57,255,133,0.3);
+      border-radius: 100px;
+      padding: 4px 14px;
+      margin-bottom: 16px;
+      background: rgba(57,255,133,0.06);
+    }
+    .site-header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -1px;
+    }
+    .site-header h1 span { color: var(--neon-green); }
+    .site-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 10px;
+    }
+
+    /* ── Glass Card ── */
+    .glass-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      overflow: hidden;
+    }
+
+    /* ── Nav Tabs ── */
+    .tab-nav {
+      display: flex;
+      gap: 4px;
+      padding: 12px 12px 0;
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 10px 8px 14px;
+      cursor: pointer;
+      border-radius: 10px 10px 0 0;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      position: relative;
+    }
+    .tab-btn:hover { color: var(--text-main); background: rgba(255,255,255,0.04); }
+    .tab-btn.active {
+      color: var(--text-main);
+      background: rgba(255,255,255,0.06);
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 10%; right: 10%;
+      height: 2px;
+      border-radius: 2px 2px 0 0;
+    }
+    .tab-btn[data-tab="register"].active::after { background: var(--neon-green); }
+    .tab-btn[data-tab="predict"].active::after  { background: var(--neon-blue); }
+    .tab-btn[data-tab="dashboard"].active::after{ background: var(--neon-pink); }
+
+    .tab-icon { font-size: 1rem; }
+
+    /* ── Tab Panels ── */
+    .tab-content { padding: 32px; }
+    .tab-pane { display: none; animation: fadeIn 0.3s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    /* ── Section Heading ── */
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .section-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    /* ── Form Controls ── */
+    .form-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      display: block;
+    }
+    .form-control, .form-select {
+      background: rgba(255,255,255,0.05) !important;
+      border: 1px solid rgba(255,255,255,0.1) !important;
+      border-radius: 12px !important;
+      color: var(--text-main) !important;
+      font-family: 'Space Grotesk', sans-serif !important;
+      font-size: 0.92rem !important;
+      padding: 12px 16px !important;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control::placeholder { color: var(--text-muted) !important; }
+    .form-control:focus, .form-select:focus {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+    .form-control:focus { border-color: rgba(57,255,133,0.4) !important; box-shadow: 0 0 0 3px rgba(57,255,133,0.08) !important; }
+    .form-select:focus  { border-color: rgba(61,139,255,0.4) !important; box-shadow: 0 0 0 3px rgba(61,139,255,0.08) !important; }
+    .form-select option { background: #1a1f2e; color: var(--text-main); }
+
+    /* ── Buttons ── */
+    .btn-neon {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 12px 28px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-neon::before {
+      content: '';
+      position: absolute; inset: 0;
+      opacity: 0;
+      transition: opacity 0.2s;
+      background: rgba(255,255,255,0.1);
+    }
+    .btn-neon:hover::before { opacity: 1; }
+    .btn-neon:active { transform: scale(0.97); }
+
+    .btn-green {
+      background: var(--neon-green);
+      color: #06080f;
+      box-shadow: 0 0 20px rgba(57,255,133,0.25);
+    }
+    .btn-green:hover { box-shadow: 0 0 30px rgba(57,255,133,0.4); }
+
+    .btn-blue {
+      background: var(--neon-blue);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(61,139,255,0.25);
+    }
+    .btn-blue:hover { box-shadow: 0 0 30px rgba(61,139,255,0.4); }
+
+    /* ── Alerts / Flash ── */
+    .flash-alert {
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 0.87rem;
+      font-weight: 500;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid;
+      animation: slideDown 0.3s ease;
+    }
+    @keyframes slideDown { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
+
+    .flash-success {
+      background: rgba(57,255,133,0.08);
+      border-color: rgba(57,255,133,0.25);
+      color: var(--neon-green);
+    }
+    .flash-error {
+      background: rgba(255,61,172,0.08);
+      border-color: rgba(255,61,172,0.25);
+      color: var(--neon-pink);
+    }
+
+    /* ── Table ── */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .data-table thead th {
+      background: rgba(255,255,255,0.04);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--glass-border);
+      white-space: nowrap;
+    }
+    .data-table tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      transition: background 0.15s;
+    }
+    .data-table tbody tr:last-child { border-bottom: none; }
+    .data-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+    .data-table tbody td { padding: 14px 18px; color: var(--text-main); }
+
+    .score-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .score-high   { background: rgba(57,255,133,0.12); color: var(--neon-green); }
+    .score-mid    { background: rgba(255,230,0,0.12);  color: var(--neon-yellow); }
+    .score-low    { background: rgba(255,61,172,0.12); color: var(--neon-pink); }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state .emoji { font-size: 2.5rem; display: block; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.9rem; }
+
+    .avatar-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    /* ── Stats Row ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* ── Footer ── */
+    .site-footer {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .site-footer span { color: var(--neon-pink); }
+
+    /* ── Responsive ── */
+    @media (max-width: 540px) {
+      .tab-content { padding: 20px 16px; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .stats-row .stat-card:last-child { grid-column: span 2; }
+      .tab-btn span.tab-label { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="badge-pill">✦ Student Performance Tracker</div>
+    <h1>Study<span>Track</span></h1>
+    <p>Track study hours · predict scores · level up 🚀</p>
+  </header>
+
+ <div id="alertBox"></div>
+
+  <!-- Main Card -->
+  <div class="glass-card">
+
+    <!-- Tab Nav -->
+    <nav class="tab-nav">
+      <button class="tab-btn {% if active_tab == 'register' %}active{% endif %}"
+              data-tab="register" onclick="switchTab('register')">
+        <span class="tab-icon">✦</span>
+        <span class="tab-label">Register</span>
+      </button>
+      <button class="tab-btn {% if active_tab == 'predict' %}active{% endif %}"
+              data-tab="predict" onclick="switchTab('predict')">
+        <span class="tab-icon">⚡</span>
+        <span class="tab-label">Predict</span>
+      </button>
+      <button class="tab-btn {% if active_tab == 'dashboard' %}active{% endif %}"
+              data-tab="dashboard" onclick="switchTab('dashboard')">
+        <span class="tab-icon">◈</span>
+        <span class="tab-label">Dashboard</span>
+      </button>
+    </nav>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+
+      <!-- ── Tab 1: Register ── -->
+      <div class="tab-pane {% if active_tab == 'register' %}active{% endif %}" id="tab-register">
+        <div class="section-title">Register Student</div>
+        <div class="section-sub">Add a new student to the system</div>
+
+        <form id="registerForm">
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input type="text" name="student_name" class="form-control"
+                   placeholder="e.g. Aryan Sharma" required />
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Email Address</label>
+            <input type="email" name="email" class="form-control"
+                   placeholder="aryan@example.com" required />
+          </div>
+          <button type="submit" class="btn-neon btn-green">
+            ✦ Register Student
+          </button>
+        </form>
+      </div>
+
+      <!-- ── Tab 2: Predict ── -->
+      <div class="tab-pane {% if active_tab == 'predict' %}active{% endif %}" id="tab-predict">
+        <div class="section-title">Predict Score</div>
+        <div class="section-sub">Enter study hours to get a predicted exam score</div>
+
+        {% if students %}
+        <form id="predictForm">
+          <div class="mb-3">
+            <label class="form-label">Select Student</label>
+            <select name="student_id" class="form-select" required>
+              <option value="" disabled selected>Choose a student…</option>
+              {% for s in students %}
+              <option value="{{ s.student_id }}">{{ s.student_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Study Hours (per day)</label>
+            <input type="number" name="study_hours" class="form-control"
+                   placeholder="e.g. 6.5" min="0" max="24" step="0.5" required />
+          </div>
+          <button type="submit" class="btn-neon btn-blue">
+            ⚡ Predict Score
+          </button>
+        </form>
+        {% else %}
+        <div class="empty-state">
+          <span class="emoji">🎓</span>
+          <p>No students found.<br>Register a student first to make predictions.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- ── Tab 3: Dashboard ── -->
+      <div class="tab-pane {% if active_tab == 'dashboard' %}active{% endif %}" id="tab-dashboard">
+        <div class="section-title">Dashboard</div>
+        <div class="section-sub">All predictions and study records</div>
+
+        {% if records %}
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-value" style="color: var(--neon-green);">{{ records|length }}</div>
+            <div class="stat-label">Total Records</div>
+          </div>
+          <div class="stat-card">
+            {% set avg_hours = (records | map(attribute='study_hours') | list | sum) / records|length %}
+            <div class="stat-value" style="color: var(--neon-blue);">{{ "%.1f"|format(avg_hours) }}h</div>
+            <div class="stat-label">Avg Study Hours</div>
+          </div>
+          <div class="stat-card">
+            {% set avg_score = (records | map(attribute='predicted_score') | list | sum) / records|length %}
+            <div class="stat-value" style="color: var(--neon-pink);">{{ "%.0f"|format(avg_score) }}</div>
+            <div class="stat-label">Avg Score</div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student</th>
+                <th>Study Hours</th>
+                <th>Predicted Score</th>
+                <th>Recorded At</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in records %}
+              {% set parts = r.student_name.split() %}
+              {% set initials = parts[0][0] %}
+              {% if parts|length > 1 %}
+              {% set initials = initials ~ parts[1][0] %}
+              {% endif %}
+              {% set initials = initials|upper %}
+              {% set bg_colors = ['rgba(57,255,133,0.12)','rgba(61,139,255,0.12)','rgba(255,61,172,0.12)','rgba(255,230,0,0.12)','rgba(255,107,53,0.12)'] %}
+              {% set tx_colors = ['#39ff85','#3d8bff','#ff3dac','#ffe600','#ff6b35'] %}
+              {% set ci = loop.index0 % 5 %}
+              <tr>
+                <td style="color: var(--text-muted);">{{ loop.index }}</td>
+                <td>
+                  <div class="avatar-chip">
+                    <div class="avatar" style="background: {{ bg_colors[ci] }}; color: {{ tx_colors[ci] }};">{{ initials }}</div>
+                    {{ r.student_name }}
+                  </div>
+                </td>
+                <td>{{ r.study_hours }}h</td>
+                <td>
+                  {% if r.predicted_score >= 75 %}
+                    <span class="score-badge score-high">{{ r.predicted_score }}</span>
+                  {% elif r.predicted_score >= 50 %}
+                    <span class="score-badge score-mid">{{ r.predicted_score }}</span>
+                  {% else %}
+                    <span class="score-badge score-low">{{ r.predicted_score }}</span>
+                  {% endif %}
+                </td>
+                <td style="color: var(--text-muted); font-size:0.8rem;">
+                  {{ r.recorded_at.strftime('%d %b, %H:%M') if r.recorded_at else '—' }}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+          <span class="emoji">📊</span>
+          <p>No records yet.<br>Register students and predict scores to see data here.</p>
+        </div>
+        {% endif %}
+
+      </div><!-- end tab-dashboard -->
+
+    </div><!-- end tab-content -->
+  </div><!-- end glass-card -->
+
+  <footer class="site-footer">
+    Built with <span>♥</span> using Flask + MySQL + scikit-learn
+  </footer>
+
+</div><!-- end wrapper -->
+
+<script>
+
+function switchTab(tabName) {
+
+    document.querySelectorAll('.tab-pane').forEach(p => {
+        p.classList.remove('active');
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('active');
+    });
+
+    document.getElementById('tab-' + tabName).classList.add('active');
+
+    document
+        .querySelector('[data-tab="' + tabName + '"]')
+        .classList.add('active');
+}
+
+function showAlert(type, message) {
+
+    const box = document.getElementById("alertBox");
+
+    box.innerHTML = `
+        <div class="flash-alert flash-${type}">
+            ${type === "success" ? "✓" : "⚠"} ${message}
+        </div>
+    `;
+
+    setTimeout(() => {
+        box.innerHTML = "";
+    }, 4000);
+}
+
+//
+// REGISTER FORM
+//
+const registerForm = document.getElementById("registerForm");
+
+if (registerForm) {
+
+    registerForm.addEventListener("submit", async function(e) {
+
+        e.preventDefault();
+
+        const formData = new FormData(this);
+
+        const response = await fetch("/register", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        showAlert(data.status, data.message);
+
+        if(data.status === "success") {
+
+            this.reset();
+
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        }
+    });
+
+}
+
+//
+// PREDICT FORM
+//
+const predictForm = document.getElementById("predictForm");
+
+if (predictForm) {
+
+    predictForm.addEventListener("submit", async function(e) {
+
+        e.preventDefault();
+
+        const formData = new FormData(this);
+
+        const response = await fetch("/predict", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        showAlert(data.status, data.message);
+
+        if(data.status === "success") {
+
+            this.reset();
+
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        }
+    });
+
+}
+
+</script>
+
+</body>
+</html>
