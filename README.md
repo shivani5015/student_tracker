@@ -1,4 +1,4 @@
-# Student Performance Tracker 🎓
+# Student Performance Tracker 
 
 A simple Flask and Machine Learning web project that predicts a student's test score based on their daily study hours and saves the records in a MySQL database.
 ---
