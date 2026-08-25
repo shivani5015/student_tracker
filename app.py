@@ -7,7 +7,7 @@ app = Flask(__name__)
 DB = {
     "host": "localhost",
     "user": "root",
-    "password": "43964396",
+    "password": "",
     "database": "student_tracker"
 }
 
